@@ -1,0 +1,169 @@
+# Upgrade Radar
+
+[![CI](https://github.com/GabrielSGallo/upgrade-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielSGallo/upgrade-radar/actions/workflows/ci.yml)
+[![QE Live contract](https://github.com/GabrielSGallo/upgrade-radar/actions/workflows/contract.yml/badge.svg)](https://github.com/GabrielSGallo/upgrade-radar/actions/workflows/contract.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A browser extension that adds a **ranked "best upgrades" panel** to
+[QE Live](https://questionablyepic.com/live/)'s Upgrade Finder, the gear tool
+World of Warcraft healers use.
+
+QE Live scores every item you could get, but spreads the results over tabs
+(Raid, Dungeon, Crafted, Delves), raids, bosses and difficulty variants. To
+find your single best upgrade you have to open everything. Upgrade Radar reads
+the whole report at once and puts the answer on the page.
+
+![Upgrade Radar on a QE Live report](docs/screenshot.png)
+
+> Unofficial. Not affiliated with or endorsed by QE Live or Blizzard
+> Entertainment.
+
+## Features
+
+- **Best upgrade at a glance**: the top item, its slot, item level, boss and raid
+  (or dungeon), and the % gain.
+- **Three views**: _Top_ (all sources, ranked), _By source_ (which boss or dungeon
+  is worth running) and _By slot_ (your best option for each slot).
+- **Filters** by content (Raid, Mythic+, Crafted, Delves) and by how you get the
+  item (as it drops, upgraded, upgraded bonus roll). Your choices are saved.
+- **Works with QE Live as a single-page app**: appears when you press _Go!_ and
+  leaves when you go back. It never runs on other sites.
+- **Localised**: English and Portuguese UI, item names in your browser's language,
+  Wowhead tooltips and links.
+- **Resilient**: if item data can't be read, the ranking still works and shows
+  item ids; a missing report is retried while QE Live is still saving it.
+- **Accessible**: keyboard friendly, ARIA tabs and toggles, WCAG AA contrast
+  (checked by axe in the end-to-end tests).
+
+## Install
+
+### From a release (recommended)
+
+1. Download the zip for your browser from
+   [Releases](https://github.com/GabrielSGallo/upgrade-radar/releases).
+2. Unzip it.
+3. Load it:
+   - **Edge**: `edge://extensions` â†’ turn on _Developer mode_ â†’ _Load unpacked_ â†’
+     pick the folder.
+   - **Chrome / Brave / Opera**: `chrome://extensions` â†’ _Developer mode_ â†’
+     _Load unpacked_.
+   - **Firefox**: `about:debugging#/runtime/this-firefox` â†’ _Load Temporary Add-on_
+     â†’ pick `manifest.json`. Firefox asks you to allow access to
+     questionablyepic.com the first time.
+4. Open a report on QE Live's Upgrade Finder.
+
+### From source
+
+```sh
+npm ci
+npm run build        # Chrome/Edge build in .output/chrome-mv3
+npm run build:firefox
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[QE Live report page] -->|report id from URL| B[getUpgradeReport API]
+  A -->|script already loaded by the page| C[QE Live bundle]
+  B --> D[parseReport<br/>validates the JSON]
+  C --> E[extractGameData<br/>items, bosses, dungeons, names]
+  E -.->|cached per QE Live build| F[(extension storage)]
+  D --> G[buildUpgrades + rankUpgrades]
+  E --> G
+  G --> H[Panel on the page]
+```
+
+1. When the URL is `/live/upgradereport/<id>`, the content script fetches the
+   report from the same public endpoint QE Live itself uses to open shared
+   reports. It holds every scored item: id, item level, % gain, content and
+   difficulty.
+2. Item names, icons, slots and drop sources aren't in the report: QE Live
+   resolves them in the browser from data shipped in its JavaScript bundle.
+   Upgrade Radar reads that same bundle (already in the browser cache) and
+   extracts only what it needs. The result is cached and keyed by the bundle's
+   content hash, so it is read again only when QE Live deploys.
+3. The rows are joined, filtered, deduplicated (one entry per item and source,
+   as its best variant) and ranked.
+
+### Privacy and permissions
+
+- Host access: `https://questionablyepic.com/*` only. No popup, no background
+  page, no other sites.
+- `storage`: your filter choices and the cached item data, on your machine.
+- Nothing is sent anywhere. The only requests go to QE Live, for data the page
+  you are viewing already uses.
+
+## Development
+
+| Command                 | What it does                                            |
+| ----------------------- | ------------------------------------------------------- |
+| `npm run dev`           | Chrome with the extension and hot reload                |
+| `npm run dev:edge`      | Same, in Edge                                           |
+| `npm run build`         | Production build (`build:edge`, `build:firefox` too)    |
+| `npm run zip`           | Store-ready zip (`zip:edge`, `zip:firefox` too)         |
+| `npm run check`         | Typecheck, lint, format check, unit tests with coverage |
+| `npm run test:watch`    | Unit and component tests in watch mode                  |
+| `npm run test:e2e`      | Build, then run the end-to-end tests                    |
+| `npm run test:contract` | Check the real QE Live site still matches our parsers   |
+
+Stack: [WXT](https://wxt.dev) (Manifest V3, cross-browser), TypeScript (strict),
+[Preact](https://preactjs.com), Vitest, Testing Library, Playwright, axe-core,
+ESLint (`strictTypeChecked`) and Prettier.
+
+### Project structure
+
+```
+src/
+  core/          Pure logic, no browser APIs
+    report.ts      Validates QE Live's report JSON
+    game-data.ts   Extracts items, bosses and dungeons from QE Live's bundle
+    js-string.ts   Reads JavaScript string literals safely
+    ranking.ts     Joins, filters, deduplicates and ranks upgrades
+    i18n.ts        English and Portuguese strings and labels
+  services/
+    qe-client.ts   Fetching with retries, bundle discovery, caching
+    extension-store.ts
+  ui/            Preact components and preferences
+  content/       Mounts the panel on report pages only
+  entrypoints/   The content script: wires real browser APIs together
+tests/
+  unit/ component/   Vitest + Testing Library
+  contract/          Runs against the real QE Live
+  fixtures/          Synthetic report and bundle (no real user data)
+e2e/                 Playwright: the built extension on a mocked QE Live
+```
+
+## Testing
+
+The project is built test-first around one risk: **it depends on a site it
+doesn't control**. Each layer catches a different kind of failure.
+
+| Layer         | Tool               | What it proves                                                                                                              |
+| ------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Unit          | Vitest             | Parsers, ranking, i18n, retries and caching behave correctly, including malformed input, timeouts and aborts.               |
+| Component     | Testing Library    | The panel works as a user sees it: loading, errors and retry, filters, tabs, minimise, saved preferences, Portuguese UI.    |
+| End-to-end    | Playwright         | The **built extension** works in a real browser on a mocked QE Live: single-page navigation, retries, persistence, caching. |
+| Accessibility | axe-core           | No WCAG violations in any view (run inside the end-to-end suite).                                                           |
+| Contract      | Vitest + real site | QE Live still ships the data shapes we parse. Runs weekly in CI, so upstream changes are caught early.                      |
+
+- Coverage thresholds are enforced in CI (90% lines, statements and functions;
+  85% branches). The suite is currently at ~99%.
+- Fixtures are synthetic: they mimic QE Live's formats without copying its code
+  or any player's data.
+- Every bug found on the real site gets a regression test first. Example: QE Live
+  uses Cloudflare's Rocket Loader, which moves `<script>` tags around; both a
+  unit test and an end-to-end test reproduce it.
+
+Run the end-to-end tests locally with `npm run test:e2e` (run
+`npx playwright install chromium` once). To use your installed Edge instead,
+set `E2E_CHANNEL=msedge`.
+
+## Releasing
+
+Push a tag like `v0.2.0`. The release workflow runs every check, builds the
+Chrome, Edge and Firefox zips and attaches them to a GitHub release.
+
+## License
+
+[MIT](LICENSE)

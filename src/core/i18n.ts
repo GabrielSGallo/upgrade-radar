@@ -1,0 +1,136 @@
+import type { ContentType, DropType, Upgrade } from './types';
+
+const en = {
+  title: 'Upgrade Radar',
+  bestUpgrade: 'Best upgrade',
+  noUpgrades: 'No upgrades match your filters.',
+  loading: 'Reading your report…',
+  errorTitle: "Couldn't read this report.",
+  retry: 'Try again',
+  minimize: 'Minimize',
+  expand: 'Show Upgrade Radar',
+  tabTop: 'Top',
+  tabSources: 'By source',
+  tabSlots: 'By slot',
+  filters: 'Filters',
+  upgradeCount: (n: number) => (n === 1 ? '1 upgrade' : `${n} upgrades`),
+  itemLevel: (level: number) => `ilvl ${level}`,
+  unknownSource: 'Unknown source',
+  unofficial: 'Unofficial companion for QE Live',
+  limitedData:
+    "Item names couldn't be loaded, so items show their ids. Rankings are still correct.",
+  content: {
+    Raid: 'Raid',
+    Dungeon: 'Mythic+',
+    Crafted: 'Crafted',
+    Delves: 'Delves',
+    Other: 'Other',
+  } satisfies Record<ContentType, string>,
+  dropType: {
+    drop: 'As it drops',
+    max: 'Upgraded',
+    bonus: 'Upgraded bonus roll',
+    base: '',
+  } satisfies Record<DropType, string>,
+  raidDifficulty: ['LFR', 'Normal', 'Heroic', 'Mythic'],
+  /** QE Live slot names → display names. Unknown slots are shown as-is. */
+  slots: {
+    '1H Weapon': 'One-hand',
+    '2H Weapon': 'Two-hand',
+    Offhand: 'Off-hand',
+  } as Record<string, string>,
+};
+
+export type Messages = typeof en;
+
+const pt: Messages = {
+  ...en,
+  bestUpgrade: 'Melhor upgrade',
+  noUpgrades: 'Nenhum upgrade com esses filtros.',
+  loading: 'Lendo seu relatório…',
+  errorTitle: 'Não consegui ler este relatório.',
+  retry: 'Tentar de novo',
+  minimize: 'Minimizar',
+  expand: 'Mostrar Upgrade Radar',
+  tabTop: 'Top',
+  tabSources: 'Por fonte',
+  tabSlots: 'Por slot',
+  filters: 'Filtros',
+  upgradeCount: (n: number) => (n === 1 ? '1 upgrade' : `${n} upgrades`),
+  unknownSource: 'Fonte desconhecida',
+  unofficial: 'Companheiro não oficial do QE Live',
+  limitedData:
+    'Não consegui carregar os nomes dos itens, então eles aparecem pelo id. O ranking continua correto.',
+  content: {
+    Raid: 'Raide',
+    Dungeon: 'Mítica+',
+    Crafted: 'Criado',
+    Delves: 'Imersões',
+    Other: 'Outros',
+  },
+  dropType: {
+    drop: 'Como dropa',
+    max: 'Aprimorado',
+    bonus: 'Rolagem bônus aprimorada',
+    base: '',
+  },
+  raidDifficulty: ['LDR', 'Normal', 'Heroico', 'Mítico'],
+  slots: {
+    Head: 'Cabeça',
+    Neck: 'Pescoço',
+    Shoulder: 'Ombros',
+    Back: 'Costas',
+    Chest: 'Peito',
+    Wrist: 'Pulsos',
+    Hands: 'Mãos',
+    Waist: 'Cintura',
+    Legs: 'Pernas',
+    Feet: 'Pés',
+    Finger: 'Anel',
+    Trinket: 'Berloque',
+    '1H Weapon': 'Uma mão',
+    '2H Weapon': 'Duas mãos',
+    Offhand: 'Mão secundária',
+    Shield: 'Escudo',
+  },
+};
+
+/** Display name of a QE Live slot, e.g. `Legs` → `Pernas`. */
+export function slotLabel(slot: string, messages: Messages): string {
+  return messages.slots[slot] ?? slot;
+}
+
+export function getMessages(language: string): Messages {
+  return language.toLowerCase().startsWith('pt') ? pt : en;
+}
+
+/** Mythic+ key levels in the order of QE Live's buttons (`dropDifficulty`). */
+const KEY_LEVELS = ['M0', '+2/3', '+4', '+5', '+6', '+7', '+8/9', '+10'];
+
+export function difficultyLabel(upgrade: Upgrade, messages: Messages): string | null {
+  const d = upgrade.difficulty;
+  if (d === null) return null;
+  if (upgrade.content === 'Raid') return messages.raidDifficulty[d] ?? null;
+  if (upgrade.content === 'Dungeon') return KEY_LEVELS[d] ?? null;
+  return null;
+}
+
+/** Where the upgrade drops, e.g. "Ula'tek · Venomous Abyss". */
+export function sourceLabel(upgrade: Upgrade, messages: Messages): string {
+  if (upgrade.sourceName && upgrade.instanceName) {
+    return `${upgrade.sourceName} · ${upgrade.instanceName}`;
+  }
+  if (upgrade.sourceName) return upgrade.sourceName;
+  if (upgrade.content === 'Crafted' || upgrade.content === 'Delves') {
+    return messages.content[upgrade.content];
+  }
+  return messages.unknownSource;
+}
+
+export function formatPercent(value: number, language: string): string {
+  const formatted = new Intl.NumberFormat(language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+  return `${value > 0 ? '+' : ''}${formatted}%`;
+}

@@ -1,0 +1,29 @@
+{
+  "id": "testreport01",
+  "dateCreated": "2026 - 12 - 14",
+  "timeCreated": "Mon, 14 Dec 2026 19:46:53 GMT",
+  "playername": "Testadin",
+  "realm": "Test Realm",
+  "region": "US",
+  "autoGem": false,
+  "spec": "Holy Paladin",
+  "contentType": "Raid",
+  "gameType": "Retail",
+  "ufSettings": { "raid": [3], "dungeon": 7, "itemTypes": ["Drop", "Upgraded", "Bonus Roll"] },
+  "equippedItems": [],
+  "results": [
+    { "item": 271878, "level": 344, "score": 0.0203, "percDiff": 2.035, "rawDiff": 7121, "dropLoc": "Raid", "dropType": "drop", "dropDifficulty": 3 },
+    { "item": 271878, "level": 344, "score": 0.0203, "percDiff": 2.035, "rawDiff": 7121, "dropLoc": "Raid", "dropType": "max", "dropDifficulty": 3 },
+    { "item": 271878, "level": 344, "score": 0.0203, "percDiff": 2.035, "rawDiff": 7121, "dropLoc": "Raid", "dropType": "bonus", "dropDifficulty": 3 },
+    { "item": 268265, "level": 344, "score": 0.0011, "percDiff": 0.11, "rawDiff": 385, "dropLoc": "Raid", "dropType": "drop", "dropDifficulty": 3 },
+    { "item": 270164, "level": 331, "score": 0, "percDiff": 0, "rawDiff": 0, "dropLoc": "Raid", "dropType": "drop", "dropDifficulty": 3 },
+    { "item": 270164, "level": 334, "score": 0.0128, "percDiff": 1.287, "rawDiff": 4505, "dropLoc": "Raid", "dropType": "max", "dropDifficulty": 3 },
+    { "item": 270164, "level": 334, "score": 0.0128, "percDiff": 1.287, "rawDiff": 4505, "dropLoc": "Raid", "dropType": "bonus", "dropDifficulty": 3 },
+    { "item": 158366, "level": 311, "score": 0, "percDiff": 0, "rawDiff": 0, "dropLoc": "Dungeon", "dropType": "drop", "dropDifficulty": 7 },
+    { "item": 158366, "level": 321, "score": 0.0005, "percDiff": 0.053, "rawDiff": 187, "dropLoc": "Dungeon", "dropType": "max", "dropDifficulty": 7 },
+    { "item": 158366, "level": 334, "score": 0.0045, "percDiff": 0.454, "rawDiff": 1590, "dropLoc": "Dungeon", "dropType": "bonus", "dropDifficulty": 7 },
+    { "item": 277001, "level": 311, "score": 0.0072, "percDiff": 0.72, "rawDiff": 2520, "dropLoc": "Dungeon", "dropType": "drop", "dropDifficulty": 7 },
+    { "item": 237828, "level": 285, "score": -0.004, "percDiff": -0.4, "rawDiff": -1400, "dropLoc": "Crafted", "dropDifficulty": "" },
+    { "item": 248583, "level": 321, "score": 0.0029, "percDiff": 0.293, "rawDiff": 1026, "dropLoc": "Delves", "dropDifficulty": "" }
+  ]
+}
