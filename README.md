@@ -28,8 +28,10 @@ the whole report at once and puts the answer on the page.
   item (as it drops, upgraded, upgraded bonus roll). Your choices are saved.
 - **Works with QE Live as a single-page app**: appears when you press _Go!_ and
   leaves when you go back. It never runs on other sites.
-- **Localised**: English and Portuguese UI, item names in your browser's language,
-  Wowhead tooltips and links.
+- **English and Brazilian Portuguese**: an EN / PT-BR switch in the panel changes
+  the text, item names, number format and Wowhead links at once, and is
+  remembered. It starts in your browser's language. The extension's name and
+  description in the browser are translated too.
 - **Resilient**: if item data can't be read, the ranking still works and shows
   item ids; a missing report is retried while QE Live is still saving it.
 - **Accessible**: keyboard friendly, ARIA tabs and toggles, WCAG AA contrast

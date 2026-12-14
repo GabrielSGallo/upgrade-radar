@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  defaultUiLanguage,
   difficultyLabel,
   formatPercent,
   getMessages,
   slotLabel,
   sourceLabel,
+  UI_LANGUAGE_LABELS,
+  UI_LANGUAGES,
 } from '../../src/core/i18n';
 import { makeUpgrade } from '../helpers';
 
@@ -90,5 +93,25 @@ describe('formatPercent', () => {
     expect(formatPercent(2.035, 'pt-BR')).toBe('+2,04%');
     expect(formatPercent(0, 'en-US')).toBe('0.00%');
     expect(formatPercent(-0.4, 'en-US')).toBe('-0.40%');
+  });
+});
+
+describe('UI languages', () => {
+  it('defaults to Portuguese for any pt browser and English otherwise', () => {
+    expect(defaultUiLanguage('pt-BR')).toBe('pt-BR');
+    expect(defaultUiLanguage('pt-PT')).toBe('pt-BR');
+    expect(defaultUiLanguage('PT')).toBe('pt-BR');
+    expect(defaultUiLanguage('en-US')).toBe('en');
+    expect(defaultUiLanguage('de-DE')).toBe('en');
+    expect(defaultUiLanguage('')).toBe('en');
+  });
+
+  it('has messages and switch labels for every UI language', () => {
+    for (const language of UI_LANGUAGES) {
+      expect(getMessages(language).title).toBe('Upgrade Radar');
+      expect(UI_LANGUAGE_LABELS[language].short).not.toBe('');
+    }
+    expect(getMessages('en').language).toBe('Language');
+    expect(getMessages('pt-BR').language).toBe('Idioma');
   });
 });

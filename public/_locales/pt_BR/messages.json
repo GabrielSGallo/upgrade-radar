@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Upgrade Radar",
+    "description": "Nome da extensão."
+  },
+  "extDescription": {
+    "message": "Companheiro não oficial do Upgrade Finder do QE Live: mostra seus melhores upgrades num único painel ordenado.",
+    "description": "Descrição da extensão na lista de extensões do navegador e nas lojas."
+  }
+}

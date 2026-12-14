@@ -8,6 +8,7 @@ describe('parsePreferences', () => {
       options: { contents: ['Raid'], dropTypes: ['drop', 'bonus'], minPercent: 0.5 },
       tab: 'sources',
       minimized: true,
+      language: 'pt-BR',
     };
     expect(parsePreferences(saved)).toEqual(saved);
   });
@@ -25,6 +26,7 @@ describe('parsePreferences', () => {
       options: { contents: ['Raid', 'PvP', 3], dropTypes: 'drop', minPercent: Number.NaN },
       tab: 'settings',
       minimized: 'yes',
+      language: 'fr',
     });
     expect(parsed).toEqual({
       options: {
@@ -34,6 +36,7 @@ describe('parsePreferences', () => {
       },
       tab: 'top',
       minimized: false,
+      language: null,
     });
   });
 
@@ -46,5 +49,9 @@ describe('parsePreferences', () => {
       contents: [],
       dropTypes: [],
     });
+  });
+
+  it.each(['en', 'pt-BR'])('keeps the chosen language %s', (language) => {
+    expect(parsePreferences({ language }).language).toBe(language);
   });
 });

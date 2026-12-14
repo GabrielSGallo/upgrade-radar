@@ -1,3 +1,4 @@
+import { UI_LANGUAGES, type UiLanguage } from '../core/i18n';
 import { DEFAULT_RANK_OPTIONS, type RankOptions } from '../core/ranking';
 import type { ContentType, DropType } from '../core/types';
 
@@ -7,6 +8,8 @@ export interface Preferences {
   options: RankOptions;
   tab: PanelTab;
   minimized: boolean;
+  /** Panel language picked by the user; null follows the browser. */
+  language: UiLanguage | null;
 }
 
 export const PREFS_KEY = 'preferences';
@@ -15,6 +18,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   options: DEFAULT_RANK_OPTIONS,
   tab: 'top',
   minimized: false,
+  language: null,
 };
 
 const TABS: readonly PanelTab[] = ['top', 'sources', 'slots'];
@@ -51,5 +55,6 @@ export function parsePreferences(saved: unknown): Preferences {
     },
     tab: tab ?? DEFAULT_PREFERENCES.tab,
     minimized: typeof raw.minimized === 'boolean' ? raw.minimized : DEFAULT_PREFERENCES.minimized,
+    language: UI_LANGUAGES.find((l) => l === raw.language) ?? DEFAULT_PREFERENCES.language,
   };
 }

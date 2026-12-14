@@ -5,9 +5,10 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   manifest: ({ browser }) => ({
-    name: 'Upgrade Radar',
-    description:
-      "Unofficial companion for QE Live's Upgrade Finder: shows your best upgrades in one ranked panel.",
+    // Translated in public/_locales (en, pt_BR).
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     // Only the QE Live site. No popup, no background page, no other hosts.
     host_permissions: ['https://questionablyepic.com/*'],
     permissions: ['storage'],

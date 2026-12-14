@@ -1,5 +1,4 @@
 import '../ui/styles.css';
-import { toQeLocale } from '../core/ranking';
 import { createRadarMounter } from '../content/mounter';
 import { createExtensionStore } from '../services/extension-store';
 import { fetchReport, loadGameData, waitForBundleUrl } from '../services/qe-client';
@@ -28,7 +27,9 @@ export default defineContentScript({
         }
         return loadGameData({
           bundleUrl,
-          locale: toQeLocale(language),
+          // Portuguese names are always kept: the panel can switch to PT-BR
+          // whatever the browser language is (English names are built in).
+          locale: 'br',
           cache: store,
           signal,
           onWarning,

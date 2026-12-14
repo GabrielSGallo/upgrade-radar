@@ -103,6 +103,31 @@
   color: var(--ur-accent);
 }
 
+.ur-root .ur-lang {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--ur-border);
+  border-radius: 6px;
+}
+
+.ur-root .ur-lang-option {
+  padding: 3px 7px;
+  border: 0;
+  background: transparent;
+  color: var(--ur-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ur-root .ur-lang-option + .ur-lang-option {
+  border-left: 1px solid var(--ur-border);
+}
+
+.ur-root .ur-lang-option[aria-pressed='true'] {
+  background: rgb(242 191 89 / 15%);
+  color: var(--ur-accent);
+}
+
 .ur-root .ur-icon-button {
   width: 28px;
   height: 28px;

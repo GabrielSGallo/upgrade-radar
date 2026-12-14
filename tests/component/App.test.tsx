@@ -269,4 +269,81 @@ describe('App', () => {
     expect(await bestCard()).toHaveTextContent('Upgraded');
     expect(container.querySelector('span.ur-icon')).toBeInTheDocument();
   });
+
+  describe('language switch', () => {
+    const withPortugueseNames = () => Promise.resolve(gameDataFixture('br'));
+
+    it('follows an English browser by default', async () => {
+      setup({ loadGameData: withPortugueseNames });
+      await bestCard();
+      const group = screen.getByRole('group', { name: 'Language' });
+      expect(within(group).getByRole('button', { name: /English/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByRole('region', { name: 'Upgrade Radar' })).toHaveAttribute('lang', 'en');
+    });
+
+    it('follows a Portuguese browser by default', async () => {
+      setup({ language: 'pt-BR', loadGameData: withPortugueseNames });
+      await bestCard();
+      const group = screen.getByRole('group', { name: 'Idioma' });
+      expect(within(group).getByRole('button', { name: /Português/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('switches texts, item names, numbers and links, and remembers the choice', async () => {
+      const prefs = memoryStore();
+      const { user } = setup({ prefs, loadGameData: withPortugueseNames });
+      expect(await bestCard()).toHaveTextContent('Chausses of Unbound Rancor');
+
+      await user.click(screen.getByRole('button', { name: /Português/ }));
+
+      const card = await bestCard();
+      expect(card).toHaveTextContent('Melhor upgrade');
+      expect(card).toHaveTextContent('Chausses do Rancor Liberto');
+      expect(card).toHaveTextContent('Pernas · ilvl 344 · Mítico');
+      expect(card).toHaveTextContent('+2,04%');
+      expect(within(card).getByRole('link')).toHaveAttribute(
+        'href',
+        'https://www.wowhead.com/pt/item=271878',
+      );
+      expect(screen.getByRole('tab', { name: 'Por fonte' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Upgrade Radar' })).toHaveAttribute(
+        'lang',
+        'pt-BR',
+      );
+      expect(prefs.data.get(PREFS_KEY)).toMatchObject({ language: 'pt-BR' });
+
+      await user.click(screen.getByRole('button', { name: /English/ }));
+      expect(await bestCard()).toHaveTextContent('Best upgrade');
+      expect(await bestCard()).toHaveTextContent('Chausses of Unbound Rancor');
+      expect(prefs.data.get(PREFS_KEY)).toMatchObject({ language: 'en' });
+    });
+
+    it('keeps a saved choice over the browser language', async () => {
+      setup({
+        language: 'pt-BR',
+        prefs: memoryStore({ [PREFS_KEY]: { language: 'en' } }),
+        loadGameData: withPortugueseNames,
+      });
+      await waitFor(async () => {
+        expect(await bestCard()).toHaveTextContent('Best upgrade');
+      });
+      expect(screen.getByRole('button', { name: /English/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('labels the minimized pill in the chosen language', async () => {
+      setup({ prefs: memoryStore({ [PREFS_KEY]: { language: 'pt-BR', minimized: true } }) });
+      expect(await screen.findByRole('button', { name: 'Mostrar Upgrade Radar' })).toHaveAttribute(
+        'lang',
+        'pt-BR',
+      );
+    });
+  });
 });

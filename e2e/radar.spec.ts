@@ -133,6 +133,23 @@ test.describe('Upgrade Radar', () => {
     expect(qe.bundleRequests - afterFirstVisit).toBeLessThanOrEqual(1);
   });
 
+  test('switches between English and Portuguese, and remembers it', async ({ context }) => {
+    const page = await context.newPage();
+    await page.goto(REPORT_URL);
+    const best = page.getByTestId('best-upgrade');
+    await expect(best).toContainText('Best upgrade');
+    await expect(best).toContainText('Chausses of Unbound Rancor');
+
+    await page.getByRole('button', { name: /Português/ }).click();
+    await expect(best).toContainText('Melhor upgrade');
+    await expect(best).toContainText('Chausses do Rancor Liberto');
+    await expect(best).toContainText('+2,04%');
+
+    await page.reload();
+    await expect(page.getByTestId('best-upgrade')).toContainText('Chausses do Rancor Liberto');
+    await expect(page.getByRole('group', { name: 'Idioma' })).toBeVisible();
+  });
+
   test('has no accessibility violations', async ({ context }) => {
     const page = await context.newPage();
     await page.goto(REPORT_URL);

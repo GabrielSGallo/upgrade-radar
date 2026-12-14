@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
-import { formatPercent, getMessages } from '../core/i18n';
+import { defaultUiLanguage, formatPercent, getMessages } from '../core/i18n';
 import { buildUpgrades, rankUpgrades, toQeLocale } from '../core/ranking';
 import type { GameData, UpgradeReport } from '../core/types';
 import type { KeyValueStore } from '../services/qe-client';
+import { LanguageSwitch } from './LanguageSwitch';
 import { Panel } from './Panel';
 import { DEFAULT_PREFERENCES, parsePreferences, PREFS_KEY, type Preferences } from './preferences';
 
@@ -10,6 +11,7 @@ export interface AppDeps {
   loadReport: (reportId: string, signal: AbortSignal) => Promise<UpgradeReport>;
   loadGameData: (signal: AbortSignal) => Promise<GameData | null>;
   prefs: KeyValueStore;
+  /** The browser's language; the panel follows it until the user picks one. */
   language: string;
 }
 
@@ -24,11 +26,11 @@ interface AppProps {
 }
 
 export function App({ reportId, deps }: AppProps) {
-  const { language } = deps;
-  const messages = getMessages(language);
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
+  const language = prefs.language ?? defaultUiLanguage(deps.language);
+  const messages = getMessages(language);
 
   useEffect(() => {
     let active = true;
@@ -87,6 +89,7 @@ export function App({ reportId, deps }: AppProps) {
     return (
       <button
         type="button"
+        lang={language}
         class="ur-pill"
         aria-label={messages.expand}
         onClick={() => {
@@ -103,7 +106,7 @@ export function App({ reportId, deps }: AppProps) {
   }
 
   return (
-    <section class="ur-panel" aria-label={messages.title}>
+    <section class="ur-panel" lang={language} aria-label={messages.title}>
       <header class="ur-header">
         <span class="ur-logo" aria-hidden="true">
           ◎
@@ -112,6 +115,13 @@ export function App({ reportId, deps }: AppProps) {
           <h2 class="ur-title">{messages.title}</h2>
           <span class="ur-muted ur-small">{messages.unofficial}</span>
         </div>
+        <LanguageSwitch
+          value={language}
+          messages={messages}
+          onChange={(picked) => {
+            updatePrefs({ language: picked });
+          }}
+        />
         <button
           type="button"
           class="ur-icon-button"

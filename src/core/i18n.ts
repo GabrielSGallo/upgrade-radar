@@ -9,6 +9,7 @@ const en = {
   retry: 'Try again',
   minimize: 'Minimize',
   expand: 'Show Upgrade Radar',
+  language: 'Language',
   tabTop: 'Top',
   tabSources: 'By source',
   tabSlots: 'By slot',
@@ -52,6 +53,7 @@ const pt: Messages = {
   retry: 'Tentar de novo',
   minimize: 'Minimizar',
   expand: 'Mostrar Upgrade Radar',
+  language: 'Idioma',
   tabTop: 'Top',
   tabSources: 'Por fonte',
   tabSlots: 'Por slot',
@@ -102,6 +104,21 @@ export function slotLabel(slot: string, messages: Messages): string {
 
 export function getMessages(language: string): Messages {
   return language.toLowerCase().startsWith('pt') ? pt : en;
+}
+
+/** Languages the panel can be shown in, as BCP 47 tags. */
+export const UI_LANGUAGES = ['en', 'pt-BR'] as const;
+export type UiLanguage = (typeof UI_LANGUAGES)[number];
+
+/** Short labels for the language switch, always in their own language. */
+export const UI_LANGUAGE_LABELS: Record<UiLanguage, { short: string; name: string }> = {
+  en: { short: 'EN', name: 'English' },
+  'pt-BR': { short: 'PT-BR', name: 'Português (Brasil)' },
+};
+
+/** The panel language to use when the user hasn't picked one. */
+export function defaultUiLanguage(browserLanguage: string): UiLanguage {
+  return browserLanguage.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en';
 }
 
 /** Mythic+ key levels in the order of QE Live's buttons (`dropDifficulty`). */
