@@ -95,6 +95,8 @@ flowchart LR
 
 ### Stat weights
 
+![Entering a stat priority in QE Live's character settings](docs/weights.png)
+
 A stat priority says which stat comes first, not by how much, so Upgrade Radar
 never turns it into new numbers: it reorders the four secondary weights already
 in QE Live's form, which keeps their scale. QE Live recommends its defaults for
