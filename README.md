@@ -35,6 +35,9 @@ the whole report at once and puts the answer on the page.
   weights for Raid and Dungeon and doesn't say which ones a result uses. In
   Upgrade Finder and Top Gear, Upgrade Radar shows them, and whether they are
   yours or QE Live's defaults.
+- **Your weights survive a reload**: QE Live forgets edited weights when the page
+  reloads. Upgrade Radar remembers what you saved, for every healer spec, and
+  puts it back with one click.
 - **Works with QE Live as a single-page app**: appears when you press _Go!_ and
   leaves when you go back. It never runs on other sites.
 - **English and Brazilian Portuguese**: an EN / PT-BR switch in the panel changes
@@ -114,8 +117,12 @@ Two things about QE Live are easy to miss, so Upgrade Radar points them out:
 
 - Weights apply to the Content selected when you saved them. The home page has no
   such selector; it edits the weights of the Content last chosen in a tool.
-- Edited weights last until the page reloads. QE Live then goes back to its
-  defaults, even though the browser still holds your values.
+- Edited weights last until the page reloads; QE Live then goes back to its
+  defaults. Upgrade Radar remembers the weights you saved, for each spec, content
+  and playstyle, and offers them back in the tool. It never applies them on its
+  own, and _Reset to Defaults_ makes it forget them.
+
+![Weights saved before a reload, offered back](docs/weights-restore.png)
 
 That is also why the extension reads the weights from the running page rather
 than from what QE Live saved: a small script in the page's own JavaScript world
@@ -130,7 +137,8 @@ don't allow extracting data from the site, so you enter the order yourself.
 
 - Host access: `https://questionablyepic.com/*` only. No popup, no background
   page, no other sites.
-- `storage`: your filter choices and the cached item data, on your machine.
+- `storage`: your filter choices, the stat weights you saved and the cached item
+  data, on your machine.
 - Nothing is sent anywhere. The only requests go to QE Live, for data the page
   you are viewing already uses.
 
@@ -166,6 +174,7 @@ src/
     i18n.ts        English and Portuguese strings and labels
   services/
     qe-client.ts   Fetching with retries, bundle discovery, caching
+    weight-memory.ts Remembers the stat weights the user saved
     extension-store.ts
   ui/            Preact components and preferences
   content/       Mounts the panel on report pages and the weight helper in

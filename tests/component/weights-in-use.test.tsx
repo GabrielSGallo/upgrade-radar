@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/preact';
+import { screen, waitFor, within } from '@testing-library/preact';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   findContentSelector,
@@ -6,12 +7,14 @@ import {
   startWeightsInUseMounter,
 } from '../../src/content/weights-in-use-mounter';
 import type { WeightsMounter, WeightsMounterDeps } from '../../src/content/weights-mounter';
-import { answerWeightQuestions, askWeights } from '../../src/page/bridge';
+import { answerWeightQuestions, weightsPage } from '../../src/page/bridge';
+import { createWeightMemory, WEIGHTS_KEY } from '../../src/services/weight-memory';
 import { PREFS_KEY } from '../../src/ui/preferences';
 import { attachQeApp, FakeCharacter, type FakeApp } from '../fake-qe';
 import { memoryStore } from '../helpers';
 
-const CUSTOM = { crit: 0.587, haste: 0.72, mastery: 0.595, versatility: 0.54 };
+const CUSTOM = { crit: 0.587, haste: 0.72, mastery: 0.595, versatility: 0.54, leech: 0.22 };
+const RAID_KEY = 'Holy Paladin|Raid|Any';
 
 describe('weights in use, next to the Content selector', () => {
   let mounter: WeightsMounter | undefined;
@@ -45,8 +48,8 @@ describe('weights in use, next to the Content selector', () => {
     mounter = startWeightsInUseMounter({
       prefs: memoryStore(),
       language: 'en-US',
-      saved: { getItem: () => null },
-      ask: askWeights,
+      page: weightsPage,
+      memory: createWeightMemory(memoryStore()),
       pathname: () => path,
       delay: 0,
       ...deps,
@@ -68,7 +71,7 @@ describe('weights in use, next to the Content selector', () => {
     start();
     const strip = await screen.findByRole('region', { name: 'Weights in use for Raid' });
     expect(strip).toHaveTextContent('QE Live defaults');
-    expect(strip).toHaveTextContent('Crit 0.595Haste 0.587Mastery 0.72Versatility 0.54');
+    expect(strip).toHaveTextContent('Crit 0.595Haste 0.587Mastery 0.72Versatility 0.54Leech 0.22');
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
     expect(document.getElementById('row')?.nextElementSibling).toBe(host());
   });
@@ -91,18 +94,41 @@ describe('weights in use, next to the Content selector', () => {
     expect(document.querySelectorAll(`#${IN_USE_ROOT_ID}`)).toHaveLength(1);
   });
 
-  it('warns when saved weights were dropped by a page load', async () => {
+  it('offers weights lost in a reload and puts them back with one click', async () => {
     openTool();
-    const character = {
-      spec: 'Holy Paladin',
-      charName: 'Testadin',
-      activeModelID: { Raid: 0 },
-      castModels: [{ baseStatWeights: CUSTOM }],
-    };
-    start({ saved: { getItem: () => JSON.stringify(JSON.stringify([character])) } });
-    expect(await screen.findByRole('note')).toHaveTextContent(
-      "The weights you saved aren't in use",
-    );
+    const store = memoryStore({ [WEIGHTS_KEY]: { [RAID_KEY]: CUSTOM } });
+    start({ memory: createWeightMemory(store) });
+    const note = await screen.findByRole('note');
+    expect(note).toHaveTextContent('QE Live went back to its defaults when the page loaded.');
+    expect(note).toHaveTextContent('Haste 0.72');
+
+    await userEvent.click(within(note).getByRole('button', { name: 'Use my weights' }));
+    expect(app.character.models.Raid.baseStatWeights).toEqual({ intellect: 1, ...CUSTOM });
+    const strip = screen.getByRole('region', { name: 'Weights in use for Raid' });
+    expect(strip).toHaveTextContent('Your weights');
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('lets the user keep the defaults, and does not ask again', async () => {
+    openTool();
+    const store = memoryStore({ [WEIGHTS_KEY]: { [RAID_KEY]: CUSTOM } });
+    start({ memory: createWeightMemory(store) });
+    await userEvent.click(await screen.findByRole('button', { name: 'Keep the defaults' }));
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(store.data.get(WEIGHTS_KEY)).toEqual({});
+    });
+  });
+
+  it('remembers edited weights it finds in use', async () => {
+    openTool();
+    app.character.models.Raid.baseStatWeights = CUSTOM;
+    const store = memoryStore();
+    start({ memory: createWeightMemory(store) });
+    await screen.findByRole('region', { name: 'Weights in use for Raid' });
+    await waitFor(() => {
+      expect(store.data.get(WEIGHTS_KEY)).toEqual({ [RAID_KEY]: CUSTOM });
+    });
   });
 
   it('says when the spec is simulated', async () => {
@@ -117,9 +143,12 @@ describe('weights in use, next to the Content selector', () => {
   it('shows the values without judging them when the defaults are unknown', async () => {
     openTool();
     start({
-      ask: (element) => {
-        const state = askWeights(element);
-        return state && { ...state, defaults: null };
+      page: {
+        ...weightsPage,
+        ask: (element) => {
+          const state = weightsPage.ask(element);
+          return state && { ...state, defaults: null };
+        },
       },
     });
     const strip = await screen.findByRole('region', { name: 'Weights in use for Raid' });
@@ -156,7 +185,7 @@ describe('weights in use, next to the Content selector', () => {
   });
 
   it.each([
-    ['QE Live cannot be read', { ask: () => null }, undefined],
+    ['QE Live cannot be read', { page: { ask: () => null, use: () => null } }, undefined],
     ['the character is not retail', {}, new FakeCharacter('Holy Paladin Classic')],
   ])('shows nothing when %s', async (_label, deps, character) => {
     openTool(character);

@@ -8,7 +8,8 @@ import {
   type WeightsMounterDeps,
 } from '../../src/content/weights-mounter';
 import { PREFS_KEY } from '../../src/ui/preferences';
-import { answerWeightQuestions, askWeights } from '../../src/page/bridge';
+import { answerWeightQuestions, weightsPage } from '../../src/page/bridge';
+import { createWeightMemory, WEIGHTS_KEY } from '../../src/services/weight-memory';
 import { attachQeApp } from '../fake-qe';
 import { memoryStore, weightsDialogFixture } from '../helpers';
 
@@ -58,7 +59,8 @@ describe('weight helper in the QE Live dialog', () => {
       prefs: memoryStore(),
       language: 'en-US',
       saved: saved(),
-      ask: () => null,
+      page: { ask: () => null, use: () => null },
+      memory: createWeightMemory(memoryStore()),
       ...deps,
     });
     return userEvent.setup();
@@ -175,11 +177,48 @@ describe('weight helper in the QE Live dialog', () => {
     app.state.contentType = 'Dungeon';
     app.character.models.Dungeon.modelType.Dungeon = 'CastModel';
     const stopAnswering = answerWeightQuestions();
-    start({ saved: saved({ contentType: 'Raid' }), ask: askWeights });
+    start({ saved: saved({ contentType: 'Raid' }), page: weightsPage });
     const region = await helper();
     expect(region).toHaveTextContent('Upgrade Radar · Dungeon');
     expect(region).toHaveTextContent('only while Content is set to Dungeon');
     expect(within(region).getByRole('note')).toHaveTextContent('simulates this spec in Dungeon');
+    stopAnswering();
+  });
+
+  it('remembers what the user saves, and forgets it on a reset', async () => {
+    openDialog();
+    const app = attachQeApp(field('CriticalInput'), 'char');
+    const model = app.character.models.Raid;
+    const defaults = model.baseStatWeights;
+    const mine = { crit: 0.6, haste: 0.7, mastery: 0.5, versatility: 0.4, leech: 0.3 };
+    const reset = document.getElementById('reset');
+    const save = document.createElement('button');
+    save.textContent = 'Save';
+    reset?.after(save);
+    save.addEventListener('click', () => {
+      model.baseStatWeights = { intellect: 1, ...mine };
+    });
+    reset?.addEventListener('click', () => {
+      model.baseStatWeights = defaults;
+    });
+    const stopAnswering = answerWeightQuestions();
+    const store = memoryStore();
+    const user = start({ page: weightsPage, memory: createWeightMemory(store) });
+
+    // Filling in or editing the fields is not saving.
+    await pick(user, 'Mastery', 'Haste', 'Crit', 'Versatility');
+    await user.click(screen.getByRole('button', { name: 'Fill in the fields' }));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(store.data.has(WEIGHTS_KEY)).toBe(false);
+
+    await user.click(save);
+    await waitFor(() => {
+      expect(store.data.get(WEIGHTS_KEY)).toEqual({ 'Holy Paladin|Raid|Any': mine });
+    });
+    await user.click(screen.getByRole('button', { name: 'Reset to Defaults' }));
+    await waitFor(() => {
+      expect(store.data.get(WEIGHTS_KEY)).toEqual({});
+    });
     stopAnswering();
   });
 

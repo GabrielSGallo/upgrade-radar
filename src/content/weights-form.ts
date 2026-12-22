@@ -5,6 +5,7 @@ import {
   type WeightContent,
 } from '../core/qe-character';
 import type { WeightsState } from '../core/weights-state';
+import type { WeightsPage } from '../page/bridge';
 import { WEIGHT_STATS, type StatWeights, type WeightStat } from '../core/weights';
 
 /** Ids of the weight fields in QE Live's character dialog. */
@@ -22,6 +23,8 @@ export interface WeightsForm {
   content: WeightContent;
   /** QE Live simulates this spec here, so weights matter little. */
   simulated: boolean;
+  /** What QE Live is using, which changes only when the user saves. */
+  inUse(): WeightsState | null;
   /** Current values, or null while a field is empty. */
   read(): StatWeights | null;
   /** Fills the fields as if typed. Saving is left to the user. */
@@ -54,14 +57,11 @@ function findSpec(dialog: HTMLElement): string | null {
 
 type SavedState = Pick<Storage, 'getItem'>;
 
-/** Reads the weights QE Live has in use, given an element of its page. */
-export type AskWeights = (element: Element) => WeightsState | null;
-
 /** Finds the retail stat weight form in an open character dialog. */
 export function findWeightsForm(
   doc: Document,
   saved: SavedState,
-  ask: AskWeights,
+  page: WeightsPage,
 ): WeightsFormMatch | null {
   const dialog = doc.getElementById(FIELD_IDS.crit)?.closest<HTMLElement>('[role="dialog"]');
   if (!dialog) return null;
@@ -81,12 +81,13 @@ export function findWeightsForm(
   if (!container || !spec) return null;
 
   // The saved content is a fallback: another tab may have changed it.
-  const state = ask(fields.crit);
+  const state = page.ask(fields.crit);
   const content = state?.content ?? savedContent(saved.getItem('contentType'));
   const form: WeightsForm = {
     spec,
     content,
     simulated: state?.simulated ?? usesSimulation(saved.getItem('allChar'), spec, content),
+    inUse: () => page.ask(fields.crit),
     read() {
       const weights = {} as StatWeights;
       for (const stat of WEIGHT_STATS) {

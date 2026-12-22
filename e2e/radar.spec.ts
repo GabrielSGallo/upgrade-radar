@@ -203,6 +203,26 @@ test.describe('Upgrade Radar', () => {
     expect(results.violations).toEqual([]);
   });
 
+  test('brings back stat weights lost in a reload with one click', async ({ context, qe }) => {
+    qe.pageHtml = TOOL_PAGE;
+    const page = await context.newPage();
+    await page.goto(`${QE}/live/topgear`);
+    const strip = page.getByRole('region', { name: 'Weights in use for Raid' });
+    await expect(strip).toContainText('Your weights');
+
+    await page.reload();
+    await expect(strip).toContainText('QE Live defaults');
+    await expect(strip.getByRole('note')).toContainText('Haste 0.72');
+    const results = await new AxeBuilder({ page })
+      .include('#upgrade-radar-weights-in-use')
+      .analyze();
+    expect(results.violations).toEqual([]);
+
+    await strip.getByRole('button', { name: 'Use my weights' }).click();
+    await expect(strip).toContainText('Your weights');
+    await expect(strip.getByRole('list')).toContainText('Haste 0.72');
+  });
+
   test('has no accessibility violations', async ({ context }) => {
     const page = await context.newPage();
     await page.goto(REPORT_URL);

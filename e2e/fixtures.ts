@@ -53,12 +53,15 @@ export const TOOL_PAGE = page(`<div id="row">
   class Model {
     constructor(spec, contentType, modelName, arrayID) {
       const [crit, haste, mastery, versatility] = weights[contentType];
-      const baseStatWeights = { crit, haste, mastery, versatility, defaults: true };
+      const baseStatWeights = { crit, haste, mastery, versatility, leech: 0.2, defaults: true };
       Object.assign(this, { contentType, modelName, arrayID, baseStatWeights, modelType: {} });
     }
   }
   const models = { Raid: new Model('', 'Raid', 'x', 0), Dungeon: new Model('', 'Dungeon', 'x', 1) };
-  models.Raid.baseStatWeights = { crit: 0.587, haste: 0.72, mastery: 0.595, versatility: 0.54 };
+  // As in QE Live, edited weights are gone after a reload.
+  if (!sessionStorage.visited)
+    models.Raid.baseStatWeights = { crit: 0.587, haste: 0.72, mastery: 0.595, versatility: 0.54, leech: 0.2 };
+  sessionStorage.visited = 'yes';
   const player = { spec: 'Holy Paladin', charName: 'Testadin', getActiveModel: (c) => models[c] };
   const state = { contentType: 'Raid' };
   const input = document.querySelector('#row input');

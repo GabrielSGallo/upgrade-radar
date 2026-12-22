@@ -44,7 +44,7 @@ const en = {
     title: 'Weights from a stat priority',
     help: 'Click the stats from most to least important. The weights above are handed out in that order, keeping their values.',
     scope: (content: string) =>
-      `These count only while Content is set to ${content} in Upgrade Finder or Top Gear, until the page reloads.`,
+      `These count only while Content is set to ${content} in Upgrade Finder or Top Gear. If the page reloads, Upgrade Radar offers them back there.`,
     order: 'Stat priority',
     openGuide: (content: string) => `See the ${content} priority on Archon ↗`,
     simulated: (content: string) =>
@@ -60,12 +60,13 @@ const en = {
     title: (content: string) => `Weights in use for ${content}`,
     custom: 'Your weights',
     defaults: 'QE Live defaults',
-    dropped:
-      "The weights you saved aren't in use: QE Live goes back to its defaults when the page loads. Fill them in again.",
+    dropped: (content: string) =>
+      `QE Live went back to its defaults when the page loaded. The weights you saved for ${content}:`,
+    restore: 'Use my weights',
+    keepDefaults: 'Keep the defaults',
     otherOnly: (other: string, content: string) =>
       `You changed the weights for ${other} only. With Content on ${content}, QE Live uses its defaults.`,
-    howToChange:
-      "To change them, click the QE Live logo and open your character's settings. Keep the page open; reloading resets them.",
+    howToChange: "To change them, click the QE Live logo and open your character's settings.",
   },
 };
 
@@ -126,7 +127,7 @@ const pt: Messages = {
     title: 'Pesos pela prioridade de status',
     help: 'Clique nos status do mais para o menos importante. Os pesos acima são distribuídos nessa ordem, mantendo os valores.',
     scope: (content: string) =>
-      `Eles valem só com o Content em ${content} no Upgrade Finder ou no Top Gear, até a página recarregar.`,
+      `Eles valem só com o Content em ${content} no Upgrade Finder ou no Top Gear. Se a página recarregar, o Upgrade Radar oferece seus pesos de volta ali.`,
     order: 'Prioridade de status',
     openGuide: (content: string) => `Ver a prioridade de ${content} no Archon ↗`,
     simulated: (content: string) =>
@@ -143,12 +144,13 @@ const pt: Messages = {
     title: (content: string) => `Pesos em uso para ${content}`,
     custom: 'Seus pesos',
     defaults: 'Padrão do QE Live',
-    dropped:
-      'Os pesos que você salvou não estão em uso: o QE Live volta aos padrões quando a página carrega. Preencha de novo.',
+    dropped: (content: string) =>
+      `O QE Live voltou aos padrões quando a página carregou. Os pesos que você salvou para ${content}:`,
+    restore: 'Usar meus pesos',
+    keepDefaults: 'Ficar com os padrões',
     otherOnly: (other: string, content: string) =>
       `Você mudou os pesos só de ${other}. Com o Content em ${content}, o QE Live usa os padrões dele.`,
-    howToChange:
-      'Para mudar, clique no logo do QE Live e abra a engrenagem do personagem. Não recarregue a página, porque isso apaga os pesos.',
+    howToChange: 'Para mudar, clique no logo do QE Live e abra a engrenagem do personagem.',
   },
 };
 

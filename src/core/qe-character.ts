@@ -1,6 +1,3 @@
-import { sameWeights } from './weights';
-import { toWeights, type WeightsState } from './weights-state';
-
 /** What the character's weights apply to: QE Live keeps one set for each. */
 export type WeightContent = 'Raid' | 'Dungeon';
 
@@ -55,13 +52,13 @@ export function savedContent(raw: string | null): WeightContent {
 /** The active model of a saved character. QE Live saves JSON inside JSON. */
 function savedModel(
   raw: string | null,
-  matches: (character: Record<string, unknown>) => boolean,
+  spec: string,
   content: WeightContent,
 ): Record<string, unknown> | null {
   const outer = parseSaved(raw);
   const characters = typeof outer === 'string' ? parseSaved(outer) : outer;
   if (!Array.isArray(characters)) return null;
-  const character = characters.filter(isRecord).find(matches);
+  const character = characters.filter(isRecord).find((c) => c.spec === spec);
   if (!character || !Array.isArray(character.castModels) || !isRecord(character.activeModelID)) {
     return null;
   }
@@ -76,31 +73,6 @@ function savedModel(
  * `raw` is QE Live's saved character list.
  */
 export function usesSimulation(raw: string | null, spec: string, content: WeightContent): boolean {
-  const model = savedModel(raw, (c) => c.spec === spec, content);
+  const model = savedModel(raw, spec, content);
   return isRecord(model?.modelType) && model.modelType[content] === 'CastModel';
-}
-
-/**
- * True when the browser still holds weights the user edited, but QE Live is
- * using its defaults: it doesn't restore edited weights when a page loads.
- * QE Live marks its own defaults for most specs and drops the mark on
- * edits; for specs it never marks there is no telling, so this says no.
- */
-export function savedWeightsDropped(raw: string | null, state: WeightsState): boolean {
-  if (!state.marksDefaults || !state.defaults || !sameWeights(state.weights, state.defaults)) {
-    return false;
-  }
-  const model = savedModel(
-    raw,
-    (c) => c.spec === state.spec && c.charName === state.character,
-    state.content,
-  );
-  const saved = isRecord(model?.baseStatWeights) ? model.baseStatWeights : null;
-  const weights = toWeights(saved);
-  return (
-    saved !== null &&
-    saved.defaults !== true &&
-    weights !== null &&
-    !sameWeights(weights, state.defaults)
-  );
 }

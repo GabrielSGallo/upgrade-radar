@@ -11,8 +11,8 @@
  * the extension shows nothing rather than something wrong.
  */
 import type { WeightContent } from '../core/qe-character';
-import { sameWeights, type StatWeights } from '../core/weights';
-import { toWeights, type WeightsState } from '../core/weights-state';
+import { sameFullWeights, toFullWeights, type FullWeights } from '../core/weights';
+import type { WeightsState } from '../core/weights-state';
 
 interface Fiber {
   memoizedProps?: Record<string, unknown> | null;
@@ -31,7 +31,6 @@ interface CastModel {
 
 interface Character {
   spec: string;
-  charName?: unknown;
   getActiveModel(content: WeightContent): CastModel;
 }
 
@@ -57,24 +56,17 @@ function fiberOf(element: Element): Fiber | null {
 const ALTERNATIVE_PLAYSTYLES = ['Oracle'];
 
 /** A new model starts with QE Live's defaults, so make one and look. */
-function defaultWeights(
-  spec: string,
-  model: CastModel,
-): { weights: StatWeights; marked: boolean } | null {
+function defaultWeights(spec: string, model: CastModel): FullWeights | null {
   for (const playstyle of [model.modelName, ...ALTERNATIVE_PLAYSTYLES]) {
     const fresh = new model.constructor(spec, model.contentType, playstyle, model.arrayID);
-    const weights = toWeights(fresh.baseStatWeights);
-    if (weights) {
-      return {
-        weights,
-        marked: (fresh.baseStatWeights as { defaults?: unknown }).defaults === true,
-      };
-    }
+    const weights = toFullWeights(fresh.baseStatWeights);
+    if (weights) return weights;
   }
   return null;
 }
 
-function read(element: Element): WeightsState | null {
+/** The character shown around an element, and the content this tab is on. */
+function locate(element: Element): { character: Character; content: WeightContent } | null {
   let character: Character | null = null;
   let store: Store | null = null;
   for (let fiber = fiberOf(element); fiber; fiber = fiber.return ?? null) {
@@ -85,30 +77,33 @@ function read(element: Element): WeightsState | null {
     store ??= isStore(props.store) ? props.store : null;
     if (character && store) break;
   }
-  if (!character || !store) return null;
+  const content = store?.getState().contentType;
+  if (!character || (content !== 'Raid' && content !== 'Dungeon')) return null;
+  return { character, content };
+}
 
-  const content = store.getState().contentType;
-  if (content !== 'Raid' && content !== 'Dungeon') return null;
+function read(element: Element): WeightsState | null {
+  const found = locate(element);
+  if (!found) return null;
+  const { character, content } = found;
   const model = character.getActiveModel(content);
-  const weights = toWeights(model.baseStatWeights);
+  const weights = toFullWeights(model.baseStatWeights);
   if (!weights) return null;
 
-  const defaults = defaultWeights(character.spec, model);
   const other = character.getActiveModel(content === 'Raid' ? 'Dungeon' : 'Raid');
-  const otherWeights = toWeights(other.baseStatWeights);
+  const otherWeights = toFullWeights(other.baseStatWeights);
   const otherDefaults = defaultWeights(character.spec, other);
   return {
     spec: character.spec,
-    character: typeof character.charName === 'string' ? character.charName : '',
     content,
+    playstyle: model.modelName,
     weights,
-    defaults: defaults?.weights ?? null,
-    marksDefaults: defaults?.marked === true,
+    defaults: defaultWeights(character.spec, model),
     simulated: model.modelType?.[content] === 'CastModel',
     otherCustomised:
       otherWeights !== null &&
       otherDefaults !== null &&
-      !sameWeights(otherWeights, otherDefaults.weights),
+      !sameFullWeights(otherWeights, otherDefaults),
   };
 }
 
@@ -117,5 +112,20 @@ export function readWeightsState(element: Element): WeightsState | null {
     return read(element);
   } catch {
     return null;
+  }
+}
+
+/**
+ * Puts weights in use for the content this tab is on, as QE Live's own Save
+ * does: a new object on the active model, without the mark of a default.
+ */
+export function useWeights(element: Element, weights: FullWeights): void {
+  try {
+    const found = locate(element);
+    if (!found) return;
+    const model = found.character.getActiveModel(found.content);
+    model.baseStatWeights = { intellect: 1, ...weights };
+  } catch {
+    // The caller reads the state again and sees that nothing changed.
   }
 }

@@ -404,6 +404,19 @@
   padding: 8px 12px;
 }
 
+.ur-root .ur-weights-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ur-root .ur-weights-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
 .ur-root .ur-badge {
   padding: 1px 8px;
   border: 1px solid var(--ur-border);

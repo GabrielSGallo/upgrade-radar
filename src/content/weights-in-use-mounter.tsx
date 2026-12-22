@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { defaultUiLanguage, type UiLanguage } from '../core/i18n';
-import { isRetailSpec, savedWeightsDropped } from '../core/qe-character';
+import { isRetailSpec } from '../core/qe-character';
 import type { WeightsState } from '../core/weights-state';
 import { parsePreferences, PREFS_KEY } from '../ui/preferences';
 import { WeightsInUse } from '../ui/WeightsInUse';
@@ -23,7 +23,7 @@ export function findContentSelector(doc: Document): { select: Element; row: Elem
   return row && row !== doc.body ? { select, row } : null;
 }
 
-interface Deps extends WeightsMounterDeps {
+interface Deps extends Omit<WeightsMounterDeps, 'saved'> {
   pathname: () => string;
   /** Pause after a burst of page changes, in ms. */
   delay?: number;
@@ -31,7 +31,7 @@ interface Deps extends WeightsMounterDeps {
 
 /** Shows the weights in use beside the Content selector, kept up to date. */
 export function startWeightsInUseMounter(
-  { prefs, language, saved, ask, pathname, delay = 50 }: Deps,
+  { prefs, language, page, memory, pathname, delay = 50 }: Deps,
   doc: Document = document,
 ): WeightsMounter {
   let host: HTMLElement | null = null;
@@ -56,24 +56,43 @@ export function startWeightsInUseMounter(
     host.id = IN_USE_ROOT_ID;
     host.className = 'ur-root ur-root--inline';
     row.after(host);
+    // Another tab may have saved weights since the last time.
+    void memory.load().then(schedule);
     return host;
   }
 
-  function show(row: Element, state: WeightsState) {
+  function show(row: Element, select: Element, state: WeightsState) {
     const target = mountAfter(row);
-    const dropped = savedWeightsDropped(saved.getItem('allChar'), state);
+    memory.noteCustom(state);
+    const saved = memory.notInUse(state);
     // Rendering changes the page too; skipping repeats stops the loop.
-    const next = JSON.stringify([state, dropped, picked]);
+    const next = JSON.stringify([state, saved, picked]);
     if (next === shown) return;
     shown = next;
-    render(<WeightsInUse state={state} dropped={dropped} language={picked} />, target);
+    render(
+      <WeightsInUse
+        state={state}
+        saved={saved}
+        language={picked}
+        onRestore={() => {
+          if (saved) page.use(select, saved);
+          sync();
+        }}
+        onKeepDefaults={() => {
+          memory.forget(state);
+          sync();
+        }}
+      />,
+      target,
+    );
   }
 
   function sync() {
+    clearTimeout(timer);
     timer = undefined;
     const found = TOOL_PAGE.test(pathname()) ? findContentSelector(doc) : null;
-    const state = found && ask(found.select);
-    if (state && isRetailSpec(state.spec)) show(found.row, state);
+    const state = found && page.ask(found.select);
+    if (state && isRetailSpec(state.spec)) show(found.row, found.select, state);
     else unmount();
   }
 
