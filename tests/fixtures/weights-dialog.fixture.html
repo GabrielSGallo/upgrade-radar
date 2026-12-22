@@ -1,0 +1,18 @@
+<!-- Synthetic stand-in for QE Live's character dialog: only the ids, roles and
+     nesting Upgrade Radar relies on. The name field deliberately holds a spec
+     name that is not the character's spec, as QE Live's default names can. -->
+<div role="dialog" aria-label="Character">
+  <input type="text" aria-label="Character Information" value="Holy Priest" />
+  <input aria-hidden="true" tabindex="-1" value="US" />
+  <input aria-hidden="true" tabindex="-1" value="Holy Paladin" />
+  <input aria-hidden="true" tabindex="-1" value="Earthen" />
+  <div data-testid="weights-grid">
+    <div><label>Intellect <input id="IntellectInput" type="number" value="1" disabled /></label></div>
+    <div><label>Crit <input id="CriticalInput" type="number" step="0.01" value="0.595" /></label></div>
+    <div><label>Haste <input id="HasteInput" type="number" step="0.01" value="0.587" /></label></div>
+    <div><label>Mastery <input id="MasteryInput" type="number" step="0.01" value="0.72" /></label></div>
+    <div><label>Versatility <input id="VersatilityInput" type="number" step="0.01" value="0.54" /></label></div>
+    <div><label>Leech <input id="LeechInput" type="number" step="0.01" value="0.22" /></label></div>
+  </div>
+  <button type="button" id="reset">Reset to Defaults</button>
+</div>

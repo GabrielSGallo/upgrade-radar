@@ -14,6 +14,10 @@ export function bundleFixture(): string {
   return fixture('qe-bundle.fixture.js');
 }
 
+export function weightsDialogFixture(): string {
+  return fixture('weights-dialog.fixture.html');
+}
+
 export function reportPayload(): unknown {
   return JSON.parse(fixture('report.fixture.json'));
 }

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, QE, REPORT_ID, ROCKET_LOADER_PAGE, test } from './fixtures';
+import { CHARACTER_PAGE, expect, QE, REPORT_ID, ROCKET_LOADER_PAGE, test } from './fixtures';
 
 const REPORT_URL = `${QE}/live/upgradereport/${REPORT_ID}`;
 
@@ -148,6 +148,30 @@ test.describe('Upgrade Radar', () => {
     await page.reload();
     await expect(page.getByTestId('best-upgrade')).toContainText('Chausses do Rancor Liberto');
     await expect(page.getByRole('group', { name: 'Idioma' })).toBeVisible();
+  });
+
+  test('fills QE Live stat weights from a priority the user enters', async ({ context, qe }) => {
+    qe.pageHtml = CHARACTER_PAGE;
+    const page = await context.newPage();
+    await page.goto(`${QE}/live/`);
+    await expect(page.locator('#upgrade-radar-weights')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open character' }).click();
+
+    const helper = page.getByRole('region', { name: 'Weights from a stat priority' });
+    for (const stat of ['Mastery', 'Haste', 'Crit', 'Versatility']) {
+      await helper.getByRole('button', { name: stat }).click();
+    }
+    await expect(helper.getByRole('list')).toContainText('Haste 0.587 → 0.595');
+    const before = await new AxeBuilder({ page }).include('#upgrade-radar-weights').analyze();
+    expect(before.violations).toEqual([]);
+
+    await helper.getByRole('button', { name: 'Fill in the fields' }).click();
+    await expect(page.locator('#HasteInput')).toHaveValue('0.595');
+    await expect(page.locator('#CriticalInput')).toHaveValue('0.587');
+    await expect(page.locator('#LeechInput')).toHaveValue('0.22');
+    await expect(helper.getByRole('status')).toContainText('press Save');
+    const after = await new AxeBuilder({ page }).include('#upgrade-radar-weights').analyze();
+    expect(after.violations).toEqual([]);
   });
 
   test('has no accessibility violations', async ({ context }) => {

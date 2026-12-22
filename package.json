@@ -1,7 +1,7 @@
 {
   "name": "upgrade-radar",
   "description": "Unofficial companion for QE Live's Upgrade Finder: ranks every upgrade in one panel.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",

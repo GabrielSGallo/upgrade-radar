@@ -1,0 +1,68 @@
+/** What the character's weights apply to: QE Live keeps one set for each. */
+export type WeightContent = 'Raid' | 'Dungeon';
+
+/** Retail healer specs, as QE Live names them → Archon's URL segment. */
+const ARCHON_SPECS: Record<string, string> = {
+  'Restoration Druid': 'restoration/druid',
+  'Preservation Evoker': 'preservation/evoker',
+  'Mistweaver Monk': 'mistweaver/monk',
+  'Restoration Shaman': 'restoration/shaman',
+  'Holy Priest': 'holy/priest',
+  'Discipline Priest': 'discipline/priest',
+  'Holy Paladin': 'holy/paladin',
+};
+
+export function isRetailSpec(spec: string): boolean {
+  return Object.hasOwn(ARCHON_SPECS, spec);
+}
+
+/**
+ * The Archon page showing a spec's stat priority, for the user to open.
+ * Upgrade Radar only links to it: Archon's terms don't allow tools to
+ * extract data from the site, so the user reads the order and enters it.
+ */
+export function archonUrl(spec: string, content: WeightContent): string | null {
+  const path = isRetailSpec(spec) ? ARCHON_SPECS[spec] : undefined;
+  if (!path) return null;
+  const page =
+    content === 'Raid'
+      ? 'raid/overview/mythic/all-bosses'
+      : 'mythic-plus/overview/10/all-dungeons/this-week';
+  return `https://www.archon.gg/wow/builds/${path}/${page}#stats`;
+}
+
+/** Reads a value QE Live saved as JSON; anything unreadable is null. */
+function parseSaved(raw: string | null): unknown {
+  if (raw === null) return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The content QE Live is set to; it defaults to Raid, as the site does. */
+export function savedContent(raw: string | null): WeightContent {
+  return parseSaved(raw) === 'Dungeon' ? 'Dungeon' : 'Raid';
+}
+
+/**
+ * True when QE Live scores this spec by simulating its casts ("CastModel")
+ * rather than with stat weights, so changing the weights does little.
+ * `raw` is QE Live's saved character list, a JSON string inside JSON.
+ */
+export function usesSimulation(raw: string | null, spec: string, content: WeightContent): boolean {
+  const outer = parseSaved(raw);
+  const characters = typeof outer === 'string' ? parseSaved(outer) : outer;
+  if (!Array.isArray(characters)) return false;
+  const character = characters.filter(isRecord).find((c) => c.spec === spec);
+  if (!character || !Array.isArray(character.castModels) || !isRecord(character.activeModelID)) {
+    return false;
+  }
+  const active = character.activeModelID[content];
+  const model: unknown = typeof active === 'number' ? character.castModels[active] : undefined;
+  return isRecord(model) && isRecord(model.modelType) && model.modelType[content] === 'CastModel';
+}

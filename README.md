@@ -26,6 +26,11 @@ the whole report at once and puts the answer on the page.
   is worth running) and _By slot_ (your best option for each slot).
 - **Filters** by content (Raid, Mythic+, Crafted, Delves) and by how you get the
   item (as it drops, upgraded, upgraded bonus roll). Your choices are saved.
+- **Stat weights from a priority list**: in a character's settings on QE Live,
+  click the stats from most to least important (as a guide or
+  [Archon](https://www.archon.gg/) lists them) and the weights already there are
+  handed out in that order. You see before and after, and nothing is saved until
+  you press QE Live's own _Save_.
 - **Works with QE Live as a single-page app**: appears when you press _Go!_ and
   leaves when you go back. It never runs on other sites.
 - **English and Brazilian Portuguese**: an EN / PT-BR switch in the panel changes
@@ -88,6 +93,19 @@ flowchart LR
 3. The rows are joined, filtered, deduplicated (one entry per item and source,
    as its best variant) and ranked.
 
+### Stat weights
+
+A stat priority says which stat comes first, not by how much, so Upgrade Radar
+never turns it into new numbers: it reorders the four secondary weights already
+in QE Live's form, which keeps their scale. QE Live recommends its defaults for
+most situations, and _Reset to Defaults_ brings them back. For specs QE Live
+scores by simulation instead of weights, the helper says that changing them may
+have little effect.
+
+The helper links to Archon but reads nothing from it:
+[its terms](https://www.archon.gg/wow/articles/help/rpg-logs-api-terms-of-service)
+don't allow extracting data from the site, so you enter the order yourself.
+
 ### Privacy and permissions
 
 - Host access: `https://questionablyepic.com/*` only. No popup, no background
@@ -122,12 +140,15 @@ src/
     game-data.ts   Extracts items, bosses and dungeons from QE Live's bundle
     js-string.ts   Reads JavaScript string literals safely
     ranking.ts     Joins, filters, deduplicates and ranks upgrades
+    weights.ts     Hands out stat weights in priority order
+    qe-character.ts  Reads QE Live's saved spec, content and model settings
     i18n.ts        English and Portuguese strings and labels
   services/
     qe-client.ts   Fetching with retries, bundle discovery, caching
     extension-store.ts
   ui/            Preact components and preferences
-  content/       Mounts the panel on report pages only
+  content/       Mounts the panel on report pages and the weight helper in
+                 QE Live's character dialog
   entrypoints/   The content script: wires real browser APIs together
 tests/
   unit/ component/   Vitest + Testing Library

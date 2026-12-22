@@ -14,13 +14,15 @@ async function getText(url: string): Promise<string> {
 
 describe('QE Live contract', () => {
   let data: GameData;
+  let bundle: string;
 
   beforeAll(async () => {
     const html = await getText(`${QE_ORIGIN}/live/upgradefinder`);
     const src = /<script[^>]+src="([^"]*\/static\/js\/main\.[^"]+\.js)"/.exec(html)?.[1];
     expect(src, 'main bundle <script> on the Upgrade Finder page').toBeDefined();
     const bundleUrl = new URL(src ?? '', QE_ORIGIN).href;
-    data = extractGameData(await getText(bundleUrl), bundleUrl, 'br');
+    bundle = await getText(bundleUrl);
+    data = extractGameData(bundle, bundleUrl, 'br');
   });
 
   it('ships an item database with names, slots and sources', () => {
@@ -48,6 +50,15 @@ describe('QE Live contract', () => {
 
   it('ships Portuguese item names', () => {
     expect(Object.keys(data.itemNames).length).toBeGreaterThan(1000);
+  });
+
+  it('still has the stat weight form and saved settings the weight helper uses', () => {
+    for (const id of ['CriticalInput', 'HasteInput', 'MasteryInput', 'VersatilityInput']) {
+      expect(bundle.includes(`id:"${id}"`), `field ${id}`).toBe(true);
+    }
+    for (const name of ['"contentType"', '"allChar"', 'activeModelID', '"CastModel"']) {
+      expect(bundle.includes(name), name).toBe(true);
+    }
   });
 
   // Reports expire, so the id comes from the environment when available.

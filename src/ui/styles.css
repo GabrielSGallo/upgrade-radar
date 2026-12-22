@@ -14,10 +14,6 @@
   --ur-good: #5fd38d;
   --ur-focus: #7cb7ff;
 
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 1300; /* above MUI app bar (1100), below MUI dialogs (1300+) */
   font:
     14px/1.4 system-ui,
     -apple-system,
@@ -29,18 +25,31 @@
   letter-spacing: normal;
 }
 
+.ur-root--floating {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1300; /* above MUI app bar (1100), below MUI dialogs (1300+) */
+}
+
+/* Inside QE Live's character dialog, below its stat weight fields. */
+.ur-root--inline {
+  width: 100%;
+  padding: 8px 4px 0;
+}
+
 .ur-root *,
 .ur-root *::before,
 .ur-root *::after {
   box-sizing: border-box;
 }
 
-.ur-root :is(h2, p, ol, li, fieldset) {
+.ur-root :is(h2, p, ol, ul, li, fieldset) {
   margin: 0;
   padding: 0;
 }
 
-.ur-root ol {
+.ur-root :is(ol, ul) {
   list-style: none;
 }
 
@@ -378,6 +387,56 @@
   background: var(--ur-bg);
   box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
   font-weight: 600;
+}
+
+.ur-root .ur-weights {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--ur-border);
+  border-radius: 8px;
+  background: var(--ur-bg);
+}
+
+.ur-root .ur-weights-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.ur-root .ur-weights-link {
+  align-self: flex-start;
+  color: var(--ur-focus);
+  font-size: 13px;
+}
+
+.ur-root .ur-weights-clear {
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ur-muted);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.ur-root .ur-weights-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ur-root .ur-weights-status {
+  color: var(--ur-good);
+  font-size: 13px;
+}
+
+.ur-root .ur-weights-status:empty {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

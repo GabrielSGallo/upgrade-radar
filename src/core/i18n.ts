@@ -40,6 +40,20 @@ const en = {
     '2H Weapon': 'Two-hand',
     Offhand: 'Off-hand',
   } as Record<string, string>,
+  weights: {
+    title: 'Weights from a stat priority',
+    help: 'Click the stats from most to least important. The weights above are handed out in that order, keeping their values.',
+    order: 'Stat priority',
+    openGuide: (content: string) => `See the ${content} priority on Archon ↗`,
+    simulated: (content: string) =>
+      `QE Live simulates this spec in ${content}, so stat weights may have little effect there.`,
+    clear: 'Clear',
+    missing: 'Fill in all four weights above first.',
+    preview: 'Weights before and after',
+    fill: 'Fill in the fields',
+    filled: (content: string) => `Filled in. Check the values and press Save (${content} only).`,
+    unchanged: 'Your weights already follow this order.',
+  },
 };
 
 export type Messages = typeof en;
@@ -94,6 +108,21 @@ const pt: Messages = {
     '2H Weapon': 'Duas mãos',
     Offhand: 'Mão secundária',
     Shield: 'Escudo',
+  },
+  weights: {
+    title: 'Pesos pela prioridade de status',
+    help: 'Clique nos status do mais para o menos importante. Os pesos acima são distribuídos nessa ordem, mantendo os valores.',
+    order: 'Prioridade de status',
+    openGuide: (content: string) => `Ver a prioridade de ${content} no Archon ↗`,
+    simulated: (content: string) =>
+      `O QE Live simula esta spec em ${content}, então os pesos podem ter pouco efeito ali.`,
+    clear: 'Limpar',
+    missing: 'Preencha antes os quatro pesos acima.',
+    preview: 'Pesos antes e depois',
+    fill: 'Preencher os campos',
+    filled: (content: string) =>
+      `Preenchido. Confira os valores e clique em Save (vale só para ${content}).`,
+    unchanged: 'Seus pesos já seguem essa ordem.',
   },
 };
 

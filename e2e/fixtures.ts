@@ -32,6 +32,14 @@ export const ROCKET_LOADER_PAGE = page(`<script>
   document.head.append(s);
 </script>`);
 
+/** The front page, with a button that opens the character dialog. */
+export const CHARACTER_PAGE = page(`<button id="open">Open character</button>
+<template id="dialog">${fixture('weights-dialog.fixture.html')}</template>
+<script>
+  document.getElementById('open').onclick = () =>
+    document.body.append(document.getElementById('dialog').content.cloneNode(true));
+</script>`);
+
 export type ReportHandler = (route: Route, reportId: string) => Promise<void>;
 
 /** Serves a fake QE Live. Tests can replace how reports are answered. */

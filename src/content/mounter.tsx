@@ -31,7 +31,7 @@ export function createRadarMounter(deps: AppDeps, doc: Document = document): Rad
 
     host = doc.createElement('div');
     host.id = ROOT_ID;
-    host.className = 'ur-root';
+    host.className = 'ur-root ur-root--floating';
     doc.body.append(host);
     render(<App key={reportId} reportId={reportId} deps={deps} />, host);
     currentId = reportId;
