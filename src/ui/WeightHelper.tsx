@@ -4,19 +4,12 @@ import { getMessages, type UiLanguage } from '../core/i18n';
 import { archonUrl } from '../core/qe-character';
 import {
   sameWeights,
+  STAT_NAMES,
   toggleInOrder,
   WEIGHT_STATS,
   weightsFromOrder,
   type WeightStat,
 } from '../core/weights';
-
-/** English in every language: the names QE Live and Archon both show. */
-const STAT_NAMES: Record<WeightStat, string> = {
-  crit: 'Crit',
-  haste: 'Haste',
-  mastery: 'Mastery',
-  versatility: 'Versatility',
-};
 
 interface WeightHelperProps {
   form: WeightsForm;
@@ -43,7 +36,8 @@ export function WeightHelper({ form, language }: WeightHelperProps) {
   const unchanged = current !== null && next !== null && sameWeights(current, next);
   // Resetting or editing the fields afterwards brings the preview back.
   const done = filled && unchanged;
-  const content = messages.content[form.content];
+  // QE Live's own name, as its Content selector shows it.
+  const { content } = form;
   const guide = archonUrl(form.spec, form.content);
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
 
@@ -59,6 +53,7 @@ export function WeightHelper({ form, language }: WeightHelperProps) {
         <span class="ur-muted">Upgrade Radar · {content}</span>
       </header>
       <p class="ur-muted">{text.help}</p>
+      <p class="ur-muted">{text.scope(content)}</p>
       {form.simulated && (
         <p class="ur-notice" role="note">
           {text.simulated(content)}

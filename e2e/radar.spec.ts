@@ -1,5 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { CHARACTER_PAGE, expect, QE, REPORT_ID, ROCKET_LOADER_PAGE, test } from './fixtures';
+import {
+  CHARACTER_PAGE,
+  expect,
+  QE,
+  REPORT_ID,
+  ROCKET_LOADER_PAGE,
+  test,
+  TOOL_PAGE,
+} from './fixtures';
 
 const REPORT_URL = `${QE}/live/upgradereport/${REPORT_ID}`;
 
@@ -172,6 +180,27 @@ test.describe('Upgrade Radar', () => {
     await expect(helper.getByRole('status')).toContainText('press Save');
     const after = await new AxeBuilder({ page }).include('#upgrade-radar-weights').analyze();
     expect(after.violations).toEqual([]);
+  });
+
+  test('shows which stat weights QE Live is using for the selected content', async ({
+    context,
+    qe,
+  }) => {
+    qe.pageHtml = TOOL_PAGE;
+    const page = await context.newPage();
+    await page.goto(`${QE}/live/upgradefinder`);
+    const raid = page.getByRole('region', { name: 'Weights in use for Raid' });
+    await expect(raid).toContainText('Your weights');
+    await expect(raid).toContainText('Haste 0.72');
+
+    await page.locator('#content').click();
+    const dungeon = page.getByRole('region', { name: 'Weights in use for Dungeon' });
+    await expect(dungeon).toContainText('QE Live defaults');
+    await expect(dungeon.getByRole('note')).toContainText('You changed the weights for Raid only');
+    const results = await new AxeBuilder({ page })
+      .include('#upgrade-radar-weights-in-use')
+      .analyze();
+    expect(results.violations).toEqual([]);
   });
 
   test('has no accessibility violations', async ({ context }) => {

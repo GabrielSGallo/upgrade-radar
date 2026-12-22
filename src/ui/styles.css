@@ -399,6 +399,24 @@
   background: var(--ur-bg);
 }
 
+.ur-root .ur-weights--compact {
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.ur-root .ur-badge {
+  padding: 1px 8px;
+  border: 1px solid var(--ur-border);
+  border-radius: 999px;
+  color: var(--ur-muted);
+  font-size: 12px;
+}
+
+.ur-root .ur-badge--custom {
+  border-color: var(--ur-good);
+  color: var(--ur-good);
+}
+
 .ur-root .ur-weights-header {
   display: flex;
   flex-wrap: wrap;

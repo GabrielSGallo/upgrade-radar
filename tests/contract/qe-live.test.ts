@@ -56,7 +56,14 @@ describe('QE Live contract', () => {
     for (const id of ['CriticalInput', 'HasteInput', 'MasteryInput', 'VersatilityInput']) {
       expect(bundle.includes(`id:"${id}"`), `field ${id}`).toBe(true);
     }
-    for (const name of ['"contentType"', '"allChar"', 'activeModelID', '"CastModel"']) {
+    for (const name of [
+      '"contentType"',
+      '"allChar"',
+      'activeModelID',
+      '"CastModel"',
+      '.getActiveModel=',
+      '"Oracle"',
+    ]) {
       expect(bundle.includes(name), name).toBe(true);
     }
   });

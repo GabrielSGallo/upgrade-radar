@@ -8,6 +8,8 @@ import {
   type WeightsMounterDeps,
 } from '../../src/content/weights-mounter';
 import { PREFS_KEY } from '../../src/ui/preferences';
+import { answerWeightQuestions, askWeights } from '../../src/page/bridge';
+import { attachQeApp } from '../fake-qe';
 import { memoryStore, weightsDialogFixture } from '../helpers';
 
 const field = (id: string) => document.getElementById(id) as HTMLInputElement;
@@ -56,6 +58,7 @@ describe('weight helper in the QE Live dialog', () => {
       prefs: memoryStore(),
       language: 'en-US',
       saved: saved(),
+      ask: () => null,
       ...deps,
     });
     return userEvent.setup();
@@ -159,10 +162,25 @@ describe('weight helper in the QE Live dialog', () => {
     openDialog();
     start({ saved: saved({ contentType: 'Dungeon' }) });
     const link = within(await helper()).getByRole('link', {
-      name: /See the Mythic\+ priority on Archon/,
+      name: /See the Dungeon priority on Archon/,
     });
     expect(link).toHaveAttribute('href', expect.stringContaining('/holy/paladin/mythic-plus/'));
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('trusts the open page over saved settings, which another tab may have changed', async () => {
+    // Regression: with two tabs, the helper named the other tab's content.
+    openDialog();
+    const app = attachQeApp(field('CriticalInput'), 'char');
+    app.state.contentType = 'Dungeon';
+    app.character.models.Dungeon.modelType.Dungeon = 'CastModel';
+    const stopAnswering = answerWeightQuestions();
+    start({ saved: saved({ contentType: 'Raid' }), ask: askWeights });
+    const region = await helper();
+    expect(region).toHaveTextContent('Upgrade Radar · Dungeon');
+    expect(region).toHaveTextContent('only while Content is set to Dungeon');
+    expect(within(region).getByRole('note')).toHaveTextContent('simulates this spec in Dungeon');
+    stopAnswering();
   });
 
   it('warns when QE Live simulates the spec', async () => {

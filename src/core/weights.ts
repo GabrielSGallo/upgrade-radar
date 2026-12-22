@@ -3,6 +3,14 @@ export const WEIGHT_STATS = ['crit', 'haste', 'mastery', 'versatility'] as const
 export type WeightStat = (typeof WEIGHT_STATS)[number];
 export type StatWeights = Record<WeightStat, number>;
 
+/** English in every language: the names QE Live and Archon both show. */
+export const STAT_NAMES: Record<WeightStat, string> = {
+  crit: 'Crit',
+  haste: 'Haste',
+  mastery: 'Mastery',
+  versatility: 'Versatility',
+};
+
 /** Adds a stat at the end of the order, or takes it out if already there. */
 export function toggleInOrder(order: readonly WeightStat[], stat: WeightStat): WeightStat[] {
   return order.includes(stat) ? order.filter((s) => s !== stat) : [...order, stat];

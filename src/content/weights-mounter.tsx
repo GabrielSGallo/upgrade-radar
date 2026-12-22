@@ -3,7 +3,7 @@ import { defaultUiLanguage } from '../core/i18n';
 import type { KeyValueStore } from '../services/qe-client';
 import { parsePreferences, PREFS_KEY } from '../ui/preferences';
 import { WeightHelper } from '../ui/WeightHelper';
-import { findWeightsForm } from './weights-form';
+import { findWeightsForm, type AskWeights } from './weights-form';
 
 export const WEIGHTS_ROOT_ID = 'upgrade-radar-weights';
 
@@ -13,6 +13,7 @@ export interface WeightsMounterDeps {
   language: string;
   /** QE Live's own saved settings. */
   saved: Pick<Storage, 'getItem'>;
+  ask: AskWeights;
 }
 
 export interface WeightsMounter {
@@ -21,7 +22,7 @@ export interface WeightsMounter {
 
 /** Adds the weight helper whenever QE Live's stat weight form is open. */
 export function startWeightsMounter(
-  { prefs, language, saved }: WeightsMounterDeps,
+  { prefs, language, saved, ask }: WeightsMounterDeps,
   doc: Document = document,
 ): WeightsMounter {
   let host: HTMLElement | null = null;
@@ -36,7 +37,7 @@ export function startWeightsMounter(
   function sync() {
     if (host?.isConnected) return;
     unmount();
-    const match = findWeightsForm(doc, saved);
+    const match = findWeightsForm(doc, saved, ask);
     if (!match) return;
 
     const mounted = doc.createElement('div');

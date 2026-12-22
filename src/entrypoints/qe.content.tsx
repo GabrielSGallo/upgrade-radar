@@ -1,6 +1,8 @@
 import '../ui/styles.css';
 import { createRadarMounter } from '../content/mounter';
+import { startWeightsInUseMounter } from '../content/weights-in-use-mounter';
 import { startWeightsMounter } from '../content/weights-mounter';
+import { askWeights } from '../page/bridge';
 import { createExtensionStore } from '../services/extension-store';
 import { fetchReport, loadGameData, waitForBundleUrl } from '../services/qe-client';
 import type { AppDeps } from '../ui/App';
@@ -45,9 +47,15 @@ export default defineContentScript({
     ctx.addEventListener(window, 'wxt:locationchange', ({ newUrl }) => {
       mounter.sync(newUrl.pathname);
     });
-    const weights = startWeightsMounter({ prefs: store, language, saved: localStorage });
+    const weightDeps = { prefs: store, language, saved: localStorage, ask: askWeights };
+    const weights = startWeightsMounter(weightDeps);
+    const weightsInUse = startWeightsInUseMounter({
+      ...weightDeps,
+      pathname: () => location.pathname,
+    });
     ctx.onInvalidated(() => {
       weights.stop();
+      weightsInUse.stop();
       mounter.unmount();
     });
   },

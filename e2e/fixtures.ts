@@ -40,6 +40,35 @@ export const CHARACTER_PAGE = page(`<button id="open">Open character</button>
     document.body.append(document.getElementById('dialog').content.cloneNode(true));
 </script>`);
 
+/**
+ * A tool page whose data lives in the page's own JavaScript, as in QE Live:
+ * React internals on the selector lead to the character and the store.
+ */
+export const TOOL_PAGE = page(`<div id="row">
+  <button id="content"><span>Raid</span></button><input aria-hidden="true" tabindex="-1" value="Raid">
+  <input aria-hidden="true" tabindex="-1" value="Herald of the Sun">
+</div>
+<script>
+  const weights = { Raid: [0.595, 0.587, 0.72, 0.54], Dungeon: [0.57, 0.58, 0.65, 0.54] };
+  class Model {
+    constructor(spec, contentType, modelName, arrayID) {
+      const [crit, haste, mastery, versatility] = weights[contentType];
+      const baseStatWeights = { crit, haste, mastery, versatility, defaults: true };
+      Object.assign(this, { contentType, modelName, arrayID, baseStatWeights, modelType: {} });
+    }
+  }
+  const models = { Raid: new Model('', 'Raid', 'x', 0), Dungeon: new Model('', 'Dungeon', 'x', 1) };
+  models.Raid.baseStatWeights = { crit: 0.587, haste: 0.72, mastery: 0.595, versatility: 0.54 };
+  const player = { spec: 'Holy Paladin', charName: 'Testadin', getActiveModel: (c) => models[c] };
+  const state = { contentType: 'Raid' };
+  const input = document.querySelector('#row input');
+  input.__reactFiber$e2e = { memoizedProps: { player }, return: { memoizedProps: { store: { getState: () => state } } } };
+  document.getElementById('content').onclick = () => {
+    state.contentType = input.value = state.contentType === 'Raid' ? 'Dungeon' : 'Raid';
+    document.querySelector('#content span').firstChild.nodeValue = state.contentType;
+  };
+</script>`);
+
 export type ReportHandler = (route: Route, reportId: string) => Promise<void>;
 
 /** Serves a fake QE Live. Tests can replace how reports are answered. */

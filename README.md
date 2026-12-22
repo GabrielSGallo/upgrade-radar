@@ -31,6 +31,10 @@ the whole report at once and puts the answer on the page.
   [Archon](https://www.archon.gg/) lists them) and the weights already there are
   handed out in that order. You see before and after, and nothing is saved until
   you press QE Live's own _Save_.
+- **Weights in use, next to the Content selector**: QE Live keeps separate
+  weights for Raid and Dungeon and doesn't say which ones a result uses. In
+  Upgrade Finder and Top Gear, Upgrade Radar shows them, and whether they are
+  yours or QE Live's defaults.
 - **Works with QE Live as a single-page app**: appears when you press _Go!_ and
   leaves when you go back. It never runs on other sites.
 - **English and Brazilian Portuguese**: an EN / PT-BR switch in the panel changes
@@ -104,6 +108,20 @@ most situations, and _Reset to Defaults_ brings them back. For specs QE Live
 scores by simulation instead of weights, the helper says that changing them may
 have little effect.
 
+![The weights in use, shown under the Content selector](docs/weights-in-use.png)
+
+Two things about QE Live are easy to miss, so Upgrade Radar points them out:
+
+- Weights apply to the Content selected when you saved them. The home page has no
+  such selector; it edits the weights of the Content last chosen in a tool.
+- Edited weights last until the page reloads. QE Live then goes back to its
+  defaults, even though the browser still holds your values.
+
+That is also why the extension reads the weights from the running page rather
+than from what QE Live saved: a small script in the page's own JavaScript world
+looks them up and answers the content script (`src/page`). If QE Live changes
+inside, it shows nothing instead of something wrong.
+
 The helper links to Archon but reads nothing from it:
 [its terms](https://www.archon.gg/wow/articles/help/rpg-logs-api-terms-of-service)
 don't allow extracting data from the site, so you enter the order yourself.
@@ -144,6 +162,7 @@ src/
     ranking.ts     Joins, filters, deduplicates and ranks upgrades
     weights.ts     Hands out stat weights in priority order
     qe-character.ts  Reads QE Live's saved spec, content and model settings
+    weights-state.ts Validates the weights read from the page
     i18n.ts        English and Portuguese strings and labels
   services/
     qe-client.ts   Fetching with retries, bundle discovery, caching
@@ -151,7 +170,8 @@ src/
   ui/            Preact components and preferences
   content/       Mounts the panel on report pages and the weight helper in
                  QE Live's character dialog
-  entrypoints/   The content script: wires real browser APIs together
+  page/          Runs in the page's world: reads the weights QE Live is using
+  entrypoints/   The content scripts: wire real browser APIs together
 tests/
   unit/ component/   Vitest + Testing Library
   contract/          Runs against the real QE Live
